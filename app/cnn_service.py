@@ -76,14 +76,15 @@ class CNNService:
 
         if not os.path.exists(target_path):
             # Cek file .keras terbaru di models_dir
-            keras_files = [
-                os.path.join(models_dir, f)
-                for f in os.listdir(models_dir)
-                if f.endswith(".keras") and not f.startswith(".")
-            ]
-            if keras_files:
-                keras_files.sort(key=os.path.getmtime, reverse=True)
-                target_path = keras_files[0]
+            if os.path.exists(models_dir):
+                keras_files = [
+                    os.path.join(models_dir, f)
+                    for f in os.listdir(models_dir)
+                    if f.endswith(".keras") and not f.startswith(".")
+                ]
+                if keras_files:
+                    keras_files.sort(key=os.path.getmtime, reverse=True)
+                    target_path = keras_files[0]
 
         if not os.path.exists(target_path):
             print(f"[WARN] Model tidak ditemukan di: {target_path}")
@@ -151,9 +152,11 @@ class CNNService:
            biarkan pixel dalam rentang [0, 255]. Jika model lawas tanpa layer tersebut, bagi 255.0.
         4. Expand dims -> shape (1, 224, 224, 3)
         """
-        image = image.resize(target_size)
+        # Convert ke RGB dan pertahankan rasio aspek (letterbox padding) agar foto crop tidak terdistorsi/gepeng
+        from PIL import ImageOps
         if image.mode != "RGB":
             image = image.convert("RGB")
+        image = ImageOps.pad(image, target_size, color=(128, 128, 128))
 
         arr = np.array(image, dtype="float32")
 

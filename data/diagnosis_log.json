@@ -1,186 +1,810 @@
 [
   {
-    "image_id": "ae435a5d-cf29-4bcd-a49f-45e4b6126d48",
-    "disease": "Healthy",
-    "confidence": 61.63,
-    "severity": "Normal",
-    "timestamp": "2026-11-06T01:03:41.156229",
-    "filename": "IMG_20261104_132648.jpg"
-  },
-  {
-    "image_id": "ca65eb21-eac6-462a-92f5-e9500e0cf8f7",
-    "disease": "Healthy",
-    "confidence": 79.0,
-    "severity": "Normal",
-    "timestamp": "2026-11-05T19:37:00.247878",
-    "filename": "foto-kucing-kamera-1793882215055.jpg"
-  },
-  {
-    "image_id": "cd903b90-2ecd-4dd7-bffe-8fa621dce2ad",
-    "disease": "Healthy",
-    "confidence": 43.98,
-    "severity": "Normal",
-    "timestamp": "2026-11-05T19:35:30.084831",
-    "filename": "foto-kucing-kamera-1793882128625.jpg"
-  },
-  {
-    "image_id": "2df0b2a8-8bff-45d7-b22b-9d8827bf844d",
-    "disease": "Healthy",
-    "confidence": 62.79,
-    "severity": "Normal",
-    "timestamp": "2026-11-05T19:34:22.351062",
-    "filename": "foto-kucing-kamera-1793882059440.jpg"
-  },
-  {
-    "image_id": "14fc8617-99ac-451f-bd7e-d7cc5d61eb1a",
-    "disease": "Healthy",
-    "confidence": 89.07,
-    "severity": "Normal",
-    "timestamp": "2026-11-05T19:33:32.605466",
-    "filename": "foto-kucing-kamera-1793881996820.jpg"
-  },
-  {
-    "image_id": "fb223047-ce17-40c4-a7ee-532a3f81c8a1",
-    "disease": "Healthy",
-    "confidence": 85.62,
-    "severity": "Normal",
-    "timestamp": "2026-11-05T18:10:19.707203",
-    "filename": "foto-kucing-kamera-1793877011686.jpg"
-  },
-  {
-    "image_id": "d726aa6a-2586-4d35-bb30-43eda43997a3",
-    "disease": "Scabies",
-    "confidence": 83.65,
-    "severity": "Tinggi",
-    "timestamp": "2026-11-04T13:34:37.823483",
-    "filename": "OIP (1).webp"
-  },
-  {
-    "image_id": "646fa57c-88b4-40f3-95b7-4060defa80d7",
-    "disease": "Scabies",
-    "confidence": 72.7,
-    "severity": "Tinggi",
-    "timestamp": "2026-11-04T13:27:51.765338",
-    "filename": "cat skin_Ringworm_Kurap 116.jpg"
-  },
-  {
-    "image_id": "eb43cf2d-fc7c-47e3-9ecd-78b96d43993b",
-    "disease": "Ringworm",
-    "confidence": 39.06,
-    "severity": "Sedang",
-    "timestamp": "2026-10-27T14:41:31.770753",
-    "filename": "cat skin_Ringworm_Kurap 104.jpg"
-  },
-  {
-    "image_id": "f0d1790e-464a-41c1-b9af-a8c9e30d28bb",
-    "disease": "Ringworm",
-    "confidence": 57.32,
-    "severity": "Sedang",
-    "timestamp": "2026-10-27T14:40:35.836318",
-    "filename": "cat skin_Ringworm_Kurap 033.jpg"
-  },
-  {
-    "image_id": "0ae1627f-dcd7-48af-bed7-136a63aeaf56",
+    "image_id": "f8a95c8e-cd58-4525-a9ac-b1b0dfe98260",
     "disease": "Dermatitis",
-    "confidence": 40.27,
+    "confidence": 53.07,
     "severity": "Sedang",
-    "timestamp": "2026-10-27T14:38:30.151596",
-    "filename": "cat skin_Ringworm_Kurap 032.jpg"
+    "timestamp": "2026-12-15T04:47:05.932976",
+    "filename": "Ringworm_on_a_Cat.webp"
   },
   {
-    "image_id": "d5fe14ad-19ca-40a0-90f3-e379d5f534d1",
+    "image_id": "25de33e5-ee19-45dd-952c-d97a9d14742e",
+    "disease": "Dermatitis",
+    "confidence": 49.29,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:46:30.361935",
+    "filename": "foto-kucing-kamera-1797284787839.jpg"
+  },
+  {
+    "image_id": "a9141e01-537d-4680-b208-a1e9ed35dd40",
+    "disease": "Dermatitis",
+    "confidence": 40.99,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:46:14.600005",
+    "filename": "foto-kucing-kamera-1797284772055.jpg"
+  },
+  {
+    "image_id": "a3e0079f-2417-4aa6-9595-21319f4eb763",
+    "disease": "Dermatitis",
+    "confidence": 51.93,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:45:55.660193",
+    "filename": "foto-kucing-kamera-1797284750884.jpg"
+  },
+  {
+    "image_id": "4d0878d7-7412-4d99-a9fd-3d1653870fe3",
+    "disease": "Dermatitis",
+    "confidence": 37.92,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:39:44.769818",
+    "filename": "foto-kucing-kamera-1797284382768.jpg"
+  },
+  {
+    "image_id": "e686ad0d-dbed-4cf8-8228-0c143ff94f04",
+    "disease": "Dermatitis",
+    "confidence": 38.25,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:39:33.926899",
+    "filename": "foto-kucing-kamera-1797284370697.jpg"
+  },
+  {
+    "image_id": "c7326fc8-92ca-49d1-ad59-4fb958a3caa9",
     "disease": "Flea Allergy",
-    "confidence": 58.55,
+    "confidence": 60.77,
     "severity": "Tinggi",
-    "timestamp": "2026-10-27T11:21:06.504487",
-    "filename": "cat skin_Dermatitis 020.jpg"
+    "timestamp": "2026-12-15T04:37:42.239189",
+    "filename": "foto-kucing-kamera-1797284259539.jpg"
   },
   {
-    "image_id": "39554ae4-ed8a-4c2d-ac9f-32fe913938c9",
-    "disease": "Flea Allergy",
-    "confidence": 58.55,
-    "severity": "Tinggi",
-    "timestamp": "2026-10-27T11:20:57.528047",
-    "filename": "cat skin_Dermatitis 020.jpg"
+    "image_id": "2ba9e745-5834-4d0f-9629-6f4725502c73",
+    "disease": "Ringworm",
+    "confidence": 47.42,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:37:13.353168",
+    "filename": "foto-kucing-kamera-1797284231413.jpg"
   },
   {
-    "image_id": "00ea68fb-066c-470d-8308-ca880fbc68c2",
-    "disease": "Flea Allergy",
-    "confidence": 58.55,
-    "severity": "Tinggi",
-    "timestamp": "2026-10-27T11:20:46.903961",
-    "filename": "cat skin_Dermatitis 020.jpg"
+    "image_id": "ac85a79e-4aba-4124-b897-e7af49ff4c18",
+    "disease": "Ringworm",
+    "confidence": 53.1,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:37:01.174213",
+    "filename": "foto-kucing-kamera-1797284217926.jpg"
   },
   {
-    "image_id": "d1ec048c-cc2f-4422-8657-4d77ef9a9215",
-    "disease": "Flea Allergy",
-    "confidence": 58.55,
-    "severity": "Tinggi",
-    "timestamp": "2026-10-27T11:19:57.754174",
-    "filename": "cat skin_Dermatitis 020.jpg"
+    "image_id": "556d521b-64c4-4d33-a189-c8e780292bf1",
+    "disease": "Ringworm",
+    "confidence": 42.39,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:32:25.072264",
+    "filename": "foto-kucing-kamera-1797283941129.jpg"
   },
   {
-    "image_id": "5aa012b5-7b26-4bb0-a970-312d9bb33528",
+    "image_id": "35820f8b-1d72-49d5-a7a1-c813c0bded50",
+    "disease": "Ringworm",
+    "confidence": 41.22,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:32:08.524615",
+    "filename": "foto-kucing-kamera-1797283926312.jpg"
+  },
+  {
+    "image_id": "6f065476-60df-4f11-acb9-0c28f856ab4a",
+    "disease": "Ringworm",
+    "confidence": 38.59,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:31:46.021094",
+    "filename": "foto-kucing-kamera-1797283903045.jpg"
+  },
+  {
+    "image_id": "439a3492-f0e7-44f7-bfb4-4c9c52774e12",
+    "disease": "Dermatitis",
+    "confidence": 31.75,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:31:34.860826",
+    "filename": "foto-kucing-kamera-1797283892780.jpg"
+  },
+  {
+    "image_id": "55dae6f2-3e41-4495-a511-0d28d686798d",
+    "disease": "Ringworm",
+    "confidence": 40.75,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:31:22.703585",
+    "filename": "foto-kucing-kamera-1797283879480.jpg"
+  },
+  {
+    "image_id": "313b7fad-3923-4f3a-aaf5-418b577098a5",
+    "disease": "Dermatitis",
+    "confidence": 51.28,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:30:51.178439",
+    "filename": "foto-kucing-kamera-1797283844928.jpg"
+  },
+  {
+    "image_id": "eb03d9c1-ad7b-41a2-8f39-c072fade6b5f",
     "disease": "Healthy",
-    "confidence": 32.39,
+    "confidence": 47.86,
     "severity": "Normal",
-    "timestamp": "2026-10-27T11:19:40.812555",
-    "filename": "images.jfif"
+    "timestamp": "2026-12-15T04:18:50.720388",
+    "filename": "foto-kucing-kamera-1797283128323.jpg"
   },
   {
-    "image_id": "ca0c728e-eb1a-4ba4-b2cb-acab3654be69",
-    "disease": "Healthy",
-    "confidence": 32.39,
-    "severity": "Normal",
-    "timestamp": "2026-10-27T11:17:08.035508",
-    "filename": "images.jfif"
+    "image_id": "74f5d632-6aa5-4062-9417-7d923a6fd8fa",
+    "disease": "Dermatitis",
+    "confidence": 37.93,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:18:35.672958",
+    "filename": "foto-kucing-kamera-1797283113819.jpg"
   },
   {
-    "image_id": "a5748bf3-88ee-483e-867c-61df94e180e8",
+    "image_id": "716027f5-1cea-409a-8e55-18c9adad10f8",
+    "disease": "Dermatitis",
+    "confidence": 54.56,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:15:10.451859",
+    "filename": "foto-kucing-kamera-1797282908411.jpg"
+  },
+  {
+    "image_id": "7b7d391c-7d83-4a2f-9642-f38645a96562",
+    "disease": "Dermatitis",
+    "confidence": 42.86,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:14:58.865106",
+    "filename": "foto-kucing-kamera-1797282896245.jpg"
+  },
+  {
+    "image_id": "748a06f6-7129-4a19-afd1-0ffc34a08754",
+    "disease": "Ringworm",
+    "confidence": 82.94,
+    "severity": "Sedang",
+    "timestamp": "2026-12-15T04:13:52.115783",
+    "filename": "foto-kucing-kamera-1797282830119.jpg"
+  },
+  {
+    "image_id": "cdbedce0-10c5-4259-81a5-f80dcbfe56d3",
     "disease": "Scabies",
-    "confidence": 87.08,
+    "confidence": 36.43,
     "severity": "Tinggi",
-    "timestamp": "2026-10-27T11:11:41.772852",
-    "filename": "cat skin_Scabies_Kudis 035.jpg"
+    "timestamp": "2026-12-15T04:13:34.132906",
+    "filename": "foto-kucing-kamera-1797282811511.jpg"
   },
   {
-    "image_id": "2751be06-1425-4234-84b2-9b3f092454f2",
+    "image_id": "870a0f34-5ef1-4db9-a3a0-e40890b3099a",
     "disease": "Scabies",
-    "confidence": 84.77,
+    "confidence": 67.43,
     "severity": "Tinggi",
-    "timestamp": "2026-10-27T01:33:52.384482",
-    "filename": "cat skin_Scabies_Kudis 047.jpg"
+    "timestamp": "2026-12-14T16:33:39.207721",
+    "filename": "foto-kucing-kamera-1797240814595.jpg"
   },
   {
-    "image_id": "f9958bfd-7478-489e-826c-855712089ff5",
+    "image_id": "6eea8097-0f33-4e2f-94d6-fd9746d4a074",
+    "disease": "Scabies",
+    "confidence": 78.8,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T16:32:10.069769",
+    "filename": "foto-kucing-kamera-1797240726174.jpg"
+  },
+  {
+    "image_id": "5aec7b59-1101-4403-ac13-2c70d811018a",
     "disease": "Flea Allergy",
-    "confidence": 44.18,
+    "confidence": 43.92,
     "severity": "Tinggi",
-    "timestamp": "2026-10-27T01:33:29.896340",
-    "filename": "ringworm.jpg"
+    "timestamp": "2026-12-14T16:22:34.071814",
+    "filename": "foto-kucing-kamera-1797240142887.jpg"
   },
   {
-    "image_id": "bbdb3d0d-049a-48f9-be6f-0eec9ced1e65",
-    "disease": "Healthy",
-    "confidence": 81.6,
-    "severity": "Normal",
-    "timestamp": "2026-10-27T00:41:58.405841",
-    "filename": "0159ccfe-d277-41b6-aa2d-d772edc510cc.jpg"
+    "image_id": "c2c0f205-0128-4dc9-9ce8-c9383e9a9f15",
+    "disease": "Flea Allergy",
+    "confidence": 35.41,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T15:59:18.891464",
+    "filename": "foto-kucing-kamera-1797238756447.jpg"
   },
   {
-    "image_id": "22ff239d-12af-4564-a363-a4c66119acb1",
+    "image_id": "c206d41a-3589-4f29-a258-72aa40051a49",
     "disease": "Scabies",
-    "confidence": 94.86,
+    "confidence": 29.71,
     "severity": "Tinggi",
-    "timestamp": "2026-10-27T00:41:56.703523",
-    "filename": "00fbfa52-dee4-4545-b3c2-9f6096ac8d25.jpg"
+    "timestamp": "2026-12-14T15:58:45.143022",
+    "filename": "foto-kucing-kamera-1797238722168.jpg"
   },
   {
-    "image_id": "21c211d2-9981-4206-b0d4-45f50c2ec9c9",
+    "image_id": "21caf760-b02c-4841-b9e6-b637f1010d06",
+    "disease": "Scabies",
+    "confidence": 43.06,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T15:58:21.641231",
+    "filename": "foto-kucing-kamera-1797238698581.jpg"
+  },
+  {
+    "image_id": "c8446a93-8bb6-4b37-a124-a2e8b609034b",
+    "disease": "Scabies",
+    "confidence": 44.13,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T15:58:07.936231",
+    "filename": "foto-kucing-kamera-1797238661820.jpg"
+  },
+  {
+    "image_id": "2a2f13b6-0a96-4ce4-9390-8e3e3216101b",
+    "disease": "Ringworm",
+    "confidence": 42.19,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:40:52.020488",
+    "filename": "foto-kucing-kamera-1797234049431.jpg"
+  },
+  {
+    "image_id": "782cf2aa-a070-452e-aee0-3cb70308df7e",
+    "disease": "Ringworm",
+    "confidence": 49.22,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:40:39.594442",
+    "filename": "foto-kucing-kamera-1797234037304.jpg"
+  },
+  {
+    "image_id": "b3ce107a-ef65-4117-accc-aa88b9c0a3f7",
+    "disease": "Ringworm",
+    "confidence": 52.07,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:40:24.729963",
+    "filename": "foto-kucing-kamera-1797234022822.jpg"
+  },
+  {
+    "image_id": "8aed9572-3b94-4e39-987c-6af1e878dedb",
+    "disease": "Scabies",
+    "confidence": 37.95,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:40:08.396172",
+    "filename": "foto-kucing-kamera-1797234006560.jpg"
+  },
+  {
+    "image_id": "231ff0fb-60df-4bd7-a4e3-dfe4acbb8746",
     "disease": "Healthy",
-    "confidence": 94.86,
+    "confidence": 68.57,
     "severity": "Normal",
-    "timestamp": "2026-10-27T00:30:18.072288",
-    "filename": "00fbfa52-dee4-4545-b3c2-9f6096ac8d25.jpg"
+    "timestamp": "2026-12-14T14:39:57.901908",
+    "filename": "foto-kucing-kamera-1797233995055.jpg"
+  },
+  {
+    "image_id": "b9ed41e1-57ca-436b-a324-d0b3c224646a",
+    "disease": "Flea Allergy",
+    "confidence": 65.67,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:38:58.118761",
+    "filename": "foto-kucing-kamera-1797233935489.jpg"
+  },
+  {
+    "image_id": "8df9dc23-4357-490a-8001-37f60db0d752",
+    "disease": "Scabies",
+    "confidence": 53.87,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:12:06.813285",
+    "filename": "foto-kucing-kamera-1797232323899.jpg"
+  },
+  {
+    "image_id": "54aee4d0-9a68-4649-810a-6c6db20f7a1a",
+    "disease": "Ringworm",
+    "confidence": 39.29,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:11:27.371416",
+    "filename": "foto-kucing-kamera-1797232284903.jpg"
+  },
+  {
+    "image_id": "dc3b1f25-30e1-4e8c-b741-a711c3a71e96",
+    "disease": "Ringworm",
+    "confidence": 37.59,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:11:10.383196",
+    "filename": "foto-kucing-kamera-1797232267926.jpg"
+  },
+  {
+    "image_id": "da0babd8-17ec-4139-a5a0-b69b3eaa7b5a",
+    "disease": "Dermatitis",
+    "confidence": 28.07,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:09:35.237923",
+    "filename": "foto-kucing-kamera-1797232171680.jpg"
+  },
+  {
+    "image_id": "7826fab1-7a00-42ac-a486-9e1e05557436",
+    "disease": "Dermatitis",
+    "confidence": 33.97,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:09:13.598220",
+    "filename": "foto-kucing-kamera-1797232149266.jpg"
+  },
+  {
+    "image_id": "6e56a600-1f8e-4ede-b84e-b0e7f27618b0",
+    "disease": "Scabies",
+    "confidence": 88.02,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:06:30.212991",
+    "filename": "foto-kucing-kamera-1797231986566.jpg"
+  },
+  {
+    "image_id": "7b3a218a-9c7f-49ac-8509-2abf3208b88b",
+    "disease": "Scabies",
+    "confidence": 88.14,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:05:07.967730",
+    "filename": "foto-kucing-kamera-1797231904625.jpg"
+  },
+  {
+    "image_id": "659a2cef-6f1d-4598-bc5c-1a59d3355a18",
+    "disease": "Scabies",
+    "confidence": 34.75,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:03:40.681176",
+    "filename": "foto-kucing-kamera-1797231818175.jpg"
+  },
+  {
+    "image_id": "20025906-4d41-4535-bdff-70c8b59cae11",
+    "disease": "Scabies",
+    "confidence": 60.55,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:03:24.841506",
+    "filename": "foto-kucing-kamera-1797231802748.jpg"
+  },
+  {
+    "image_id": "b133026d-edfe-40ff-8681-2f72cab335b9",
+    "disease": "Scabies",
+    "confidence": 64.76,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T14:03:12.612465",
+    "filename": "foto-kucing-kamera-1797231789784.jpg"
+  },
+  {
+    "image_id": "9ad8b41b-0290-4350-bb3f-837cda7a0544",
+    "disease": "Ringworm",
+    "confidence": 44.55,
+    "severity": "Sedang",
+    "timestamp": "2026-12-14T14:02:52.133536",
+    "filename": "foto-kucing-kamera-1797231767975.jpg"
+  },
+  {
+    "image_id": "40b448d4-29b0-4ce5-af7c-2a4a8d669aad",
+    "disease": "Scabies",
+    "confidence": 51.11,
+    "severity": "Tinggi",
+    "timestamp": "2026-12-14T13:56:27.429201",
+    "filename": "foto-kucing-kamera-1797231384233.jpg"
+  },
+  {
+    "image_id": "26bbe475-deb5-4a7c-a522-cf50a247f98b",
+    "disease": "Healthy",
+    "confidence": 75.64,
+    "severity": "Normal",
+    "timestamp": "2026-12-14T13:54:57.755458",
+    "filename": "foto-kucing-kamera-1797231271748.jpg"
+  },
+  {
+    "image_id": "7a2e75cd-4d48-4656-9a42-cd72b675d3a5",
+    "disease": "Healthy",
+    "confidence": 63.49,
+    "severity": "Normal",
+    "timestamp": "2026-11-26T13:49:37.428537",
+    "filename": "R_Image_10.jpg"
+  },
+  {
+    "image_id": "df701a74-c960-440b-a4fd-33ea9cf1d7b5",
+    "disease": "Scabies",
+    "confidence": 34.35,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-26T13:43:11.071042",
+    "filename": "D_843683a06f6a76b97aec88f50935a8d1.jpg"
+  },
+  {
+    "image_id": "27fa9a29-e76b-4827-9fb8-a63a88539931",
+    "disease": "Flea Allergy",
+    "confidence": 58.55,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-26T13:41:34.303581",
+    "filename": "5awd684dsa8d841638.jpg"
+  },
+  {
+    "image_id": "e80d991b-1a4c-4119-af76-cc61def6f532",
+    "disease": "Ringworm",
+    "confidence": 53.65,
+    "severity": "Sedang",
+    "timestamp": "2026-11-26T13:28:33.436428",
+    "filename": "images (1).jfif"
+  },
+  {
+    "image_id": "5fb94547-4560-492b-bcfb-3ec831bdb8a2",
+    "disease": "Dermatitis",
+    "confidence": 38.75,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:48:19.876165",
+    "filename": "foto-kucing-kamera-1795441698377.jpg"
+  },
+  {
+    "image_id": "37528240-fafd-44b1-ab6e-5a0ab382ff7a",
+    "disease": "Ringworm",
+    "confidence": 46.83,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:48:09.952915",
+    "filename": "foto-kucing-kamera-1795441687782.jpg"
+  },
+  {
+    "image_id": "8897d0b8-7c8a-4b34-8ad1-9d9589afb4c7",
+    "disease": "Dermatitis",
+    "confidence": 59.0,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:47:23.316548",
+    "filename": "foto-kucing-kamera-1795441641086.jpg"
+  },
+  {
+    "image_id": "bdffe179-bfdf-4740-a48c-d93b596dd14f",
+    "disease": "Dermatitis",
+    "confidence": 43.87,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:47:08.843631",
+    "filename": "foto-kucing-kamera-1795441626851.jpg"
+  },
+  {
+    "image_id": "6bf8c3f9-7d16-48dc-be10-1a9fef35de09",
+    "disease": "Ringworm",
+    "confidence": 49.95,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:46:56.369993",
+    "filename": "foto-kucing-kamera-1795441614591.jpg"
+  },
+  {
+    "image_id": "06f3ec0a-47b2-4644-bcc1-42e36f9e29bd",
+    "disease": "Ringworm",
+    "confidence": 42.85,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:46:45.644363",
+    "filename": "foto-kucing-kamera-1795441603524.jpg"
+  },
+  {
+    "image_id": "241f7c81-9a1a-4867-936f-cb7a715edd47",
+    "disease": "Dermatitis",
+    "confidence": 47.77,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:45:56.768575",
+    "filename": "foto-kucing-kamera-1795441554537.jpg"
+  },
+  {
+    "image_id": "2432d1cd-131b-4c3e-aa96-13faf2fee5d2",
+    "disease": "Dermatitis",
+    "confidence": 46.72,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:45:30.506929",
+    "filename": "foto-kucing-kamera-1795441528438.jpg"
+  },
+  {
+    "image_id": "5116ca9c-4fbc-4bcb-89db-2c33a1e7d13a",
+    "disease": "Ringworm",
+    "confidence": 53.21,
+    "severity": "Sedang",
+    "timestamp": "2026-11-23T20:45:04.680437",
+    "filename": "foto-kucing-kamera-1795441492546.jpg"
+  },
+  {
+    "image_id": "1555bab1-6482-487f-b822-51ece6835bd3",
+    "disease": "Flea Allergy",
+    "confidence": 68.44,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:21:20.343947",
+    "filename": "foto-kucing-kamera-1795112479867.jpg"
+  },
+  {
+    "image_id": "13a48e12-04d1-4676-bb98-bfaeba868e8e",
+    "disease": "Flea Allergy",
+    "confidence": 55.44,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:21:00.858064",
+    "filename": "foto-kucing-kamera-1795112459569.jpg"
+  },
+  {
+    "image_id": "9581ed09-3790-4d68-a930-136e5969b5b5",
+    "disease": "Ringworm",
+    "confidence": 73.42,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:20:19.081435",
+    "filename": "foto-kucing-kamera-1795112418609.jpg"
+  },
+  {
+    "image_id": "4c5db30c-ba61-46bd-922c-a7a9e32764b2",
+    "disease": "Ringworm",
+    "confidence": 73.09,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:20:08.236308",
+    "filename": "foto-kucing-kamera-1795112407674.jpg"
+  },
+  {
+    "image_id": "3cd77388-c7a8-4460-bf74-7506333d24c8",
+    "disease": "Ringworm",
+    "confidence": 51.27,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:19:56.414256",
+    "filename": "foto-kucing-kamera-1795112395776.jpg"
+  },
+  {
+    "image_id": "70c9c5b1-3eb4-4492-9f15-7095253fcdd0",
+    "disease": "Flea Allergy",
+    "confidence": 45.03,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:18:52.583036",
+    "filename": "foto-kucing-kamera-1795112332209.jpg"
+  },
+  {
+    "image_id": "d8447dc5-e4bd-4667-9455-cffdd262db21",
+    "disease": "Flea Allergy",
+    "confidence": 43.76,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:18:42.725574",
+    "filename": "foto-kucing-kamera-1795112322220.jpg"
+  },
+  {
+    "image_id": "45d13adc-2506-42d6-ab92-0c4fd6edd95d",
+    "disease": "Ringworm",
+    "confidence": 38.22,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:17:42.055790",
+    "filename": "foto-kucing-kamera-1795112261276.jpg"
+  },
+  {
+    "image_id": "875c9b18-c6a2-4d94-81e7-b6ee402e43ad",
+    "disease": "Dermatitis",
+    "confidence": 43.5,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:16:46.741877",
+    "filename": "foto-kucing-kamera-1795112206348.jpg"
+  },
+  {
+    "image_id": "90f82f19-e67a-46e9-98af-2a810afdc431",
+    "disease": "Dermatitis",
+    "confidence": 56.32,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:15:53.254869",
+    "filename": "foto-kucing-kamera-1795112152711.jpg"
+  },
+  {
+    "image_id": "5d558531-ea65-47a2-b8d8-8729b8a0d0a4",
+    "disease": "Ringworm",
+    "confidence": 41.45,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:15:34.878155",
+    "filename": "foto-kucing-kamera-1795112134045.jpg"
+  },
+  {
+    "image_id": "21590088-75ac-499f-966b-97bc1246c434",
+    "disease": "Ringworm",
+    "confidence": 39.95,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:15:16.609456",
+    "filename": "foto-kucing-kamera-1795112115504.jpg"
+  },
+  {
+    "image_id": "94198463-060d-41f3-8b30-dfc6b490a26f",
+    "disease": "Dermatitis",
+    "confidence": 65.69,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:11:48.481400",
+    "filename": "foto-kucing-kamera-1795111907736.jpg"
+  },
+  {
+    "image_id": "3e1ff5bd-3417-4dab-901d-14536c49dae9",
+    "disease": "Ringworm",
+    "confidence": 62.37,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:11:14.719070",
+    "filename": "foto-kucing-kamera-1795111874022.jpg"
+  },
+  {
+    "image_id": "b7a9161f-2fa3-446c-801c-0a81539f2e9a",
+    "disease": "Ringworm",
+    "confidence": 36.22,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:11:04.210649",
+    "filename": "foto-kucing-kamera-1795111863376.jpg"
+  },
+  {
+    "image_id": "17abc482-21a1-43ec-ae51-92c202814d7f",
+    "disease": "Ringworm",
+    "confidence": 37.72,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:10:38.995185",
+    "filename": "foto-kucing-kamera-1795111837483.jpg"
+  },
+  {
+    "image_id": "b347ec85-9e5b-414d-8834-cd41c7baacb9",
+    "disease": "Ringworm",
+    "confidence": 39.83,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:10:00.683394",
+    "filename": "foto-kucing-kamera-1795111799072.jpg"
+  },
+  {
+    "image_id": "11d64629-9fca-4586-a6a6-bce2b4ceb658",
+    "disease": "Ringworm",
+    "confidence": 54.55,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:09:37.505940",
+    "filename": "foto-kucing-kamera-1795111777070.jpg"
+  },
+  {
+    "image_id": "f0c548c7-c5fc-4c62-ab20-9bc3f9b50aeb",
+    "disease": "Ringworm",
+    "confidence": 38.89,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:09:03.523647",
+    "filename": "foto-kucing-kamera-1795111742928.jpg"
+  },
+  {
+    "image_id": "89b4d52a-74cd-4881-bf66-c8add6dc893e",
+    "disease": "Ringworm",
+    "confidence": 62.57,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:08:49.698202",
+    "filename": "foto-kucing-kamera-1795111729317.jpg"
+  },
+  {
+    "image_id": "3990ddd0-24b7-40f7-abe5-8133c0a5fcb5",
+    "disease": "Ringworm",
+    "confidence": 43.01,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:08:33.250559",
+    "filename": "foto-kucing-kamera-1795111712850.jpg"
+  },
+  {
+    "image_id": "6ad664b9-b8f1-440a-b53e-91dbee6b5c32",
+    "disease": "Ringworm",
+    "confidence": 53.82,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:08:23.146473",
+    "filename": "foto-kucing-kamera-1795111702685.jpg"
+  },
+  {
+    "image_id": "886c817b-8614-48c5-8792-077545f311bd",
+    "disease": "Dermatitis",
+    "confidence": 47.14,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:08:10.105359",
+    "filename": "foto-kucing-kamera-1795111689719.jpg"
+  },
+  {
+    "image_id": "f2f673ba-a3bd-4529-a0fe-1aa8de3cd751",
+    "disease": "Flea Allergy",
+    "confidence": 35.45,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:07:51.585763",
+    "filename": "foto-kucing-kamera-1795111670919.jpg"
+  },
+  {
+    "image_id": "08803d81-4576-43d0-90b7-3434b8807f62",
+    "disease": "Scabies",
+    "confidence": 56.52,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:06:19.638651",
+    "filename": "foto-kucing-kamera-1795111578983.jpg"
+  },
+  {
+    "image_id": "aa0cd777-0f17-4a80-98c1-b903ae1cbec1",
+    "disease": "Scabies",
+    "confidence": 46.19,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-20T01:05:57.422164",
+    "filename": "foto-kucing-kamera-1795111556731.jpg"
+  },
+  {
+    "image_id": "8a3c8aa3-0add-43ae-9a8f-d4e9655b8626",
+    "disease": "Dermatitis",
+    "confidence": 50.89,
+    "severity": "Sedang",
+    "timestamp": "2026-11-20T01:04:41.079492",
+    "filename": "foto-kucing-kamera-1795111476552.jpg"
+  },
+  {
+    "image_id": "9f5f617a-36de-4c2d-951b-cffe7f632bcc",
+    "disease": "Ringworm",
+    "confidence": 56.03,
+    "severity": "Sedang",
+    "timestamp": "2026-11-19T23:02:20.625038",
+    "filename": "foto-kucing-kamera-1795104137317.jpg"
+  },
+  {
+    "image_id": "bee21f95-e075-49cf-8b4d-e614797c11e1",
+    "disease": "Flea Allergy",
+    "confidence": 48.66,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-19T22:31:39.218594",
+    "filename": "foto-kucing-kamera-1795102297022.jpg"
+  },
+  {
+    "image_id": "57a47190-9f13-49a8-a246-dad587a44db8",
+    "disease": "Flea Allergy",
+    "confidence": 62.15,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-19T22:31:11.537187",
+    "filename": "foto-kucing-kamera-1795102254159.jpg"
+  },
+  {
+    "image_id": "c95c6e5d-959d-4713-8bb1-774f95905761",
+    "disease": "Ringworm",
+    "confidence": 51.25,
+    "severity": "Sedang",
+    "timestamp": "2026-11-19T22:10:48.582375",
+    "filename": "foto-kucing-kamera-1795101046418.jpg"
+  },
+  {
+    "image_id": "f4ebad62-d5df-4676-bc8c-64e46cf58f14",
+    "disease": "Dermatitis",
+    "confidence": 50.47,
+    "severity": "Sedang",
+    "timestamp": "2026-11-19T22:10:00.200386",
+    "filename": "foto-kucing-kamera-1795100996715.jpg"
+  },
+  {
+    "image_id": "3caf1e8a-fcaf-4e1a-9927-16e5d320644c",
+    "disease": "Flea Allergy",
+    "confidence": 51.06,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-19T20:15:16.551807",
+    "filename": "contoh_crop_ringworm_bahu.jpg"
+  },
+  {
+    "image_id": "37523bab-ddf5-4c28-983b-61f284adaefd",
+    "disease": "Ringworm",
+    "confidence": 35.06,
+    "severity": "Sedang",
+    "timestamp": "2026-11-19T20:15:16.201130",
+    "filename": "contoh_crop_ringworm_dahi.jpg"
+  },
+  {
+    "image_id": "3a5111c5-4d34-45eb-b512-961f41c72e29",
+    "disease": "Healthy",
+    "confidence": 63.49,
+    "severity": "Normal",
+    "timestamp": "2026-11-19T19:09:20.332432",
+    "filename": "R_Image_10.jpg"
+  },
+  {
+    "image_id": "6cbb2ec8-cda4-43a2-8e06-3ff8dcdf2352",
+    "disease": "Healthy",
+    "confidence": 74.49,
+    "severity": "Normal",
+    "timestamp": "2026-11-19T19:08:43.938403",
+    "filename": "R_Image_10.jpg"
+  },
+  {
+    "image_id": "6e0cb450-529e-4c37-a8a9-6174dd4d7095",
+    "disease": "Flea Allergy",
+    "confidence": 65.38,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-19T19:08:33.477181",
+    "filename": "images.jpg"
+  },
+  {
+    "image_id": "5ba4e849-dd97-4076-9198-eca078fc1bea",
+    "disease": "Dermatitis",
+    "confidence": 43.92,
+    "severity": "Sedang",
+    "timestamp": "2026-11-19T19:05:50.946744",
+    "filename": "R_Image_1.jpg"
+  },
+  {
+    "image_id": "bcb19ad7-57cd-4792-bd9d-cae0dd6571b1",
+    "disease": "Healthy",
+    "confidence": 78.19,
+    "severity": "Normal",
+    "timestamp": "2026-11-19T19:05:03.973938",
+    "filename": "R_Image_1.jpg"
+  },
+  {
+    "image_id": "3500c149-274a-47a1-be93-6106661caf81",
+    "disease": "Flea Allergy",
+    "confidence": 65.38,
+    "severity": "Tinggi",
+    "timestamp": "2026-11-19T19:04:36.281423",
+    "filename": "images.jpg"
+  },
+  {
+    "image_id": "302bf0a6-fb16-4426-8145-f962af13e7d0",
+    "disease": "Healthy",
+    "confidence": 61.23,
+    "severity": "Normal",
+    "timestamp": "2026-11-18T20:55:11.882929",
+    "filename": "HNP-CY.webp"
   }
 ]

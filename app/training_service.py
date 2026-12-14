@@ -357,8 +357,6 @@ class TrainingService:
         }
         with open(os.path.join(models_dir, f"model_mobilenetv2_{timestamp}_info.json"), "w", encoding="utf-8") as f:
             json.dump(info, f, indent=2)
-        with open(os.path.join(models_dir, "model_info.json"), "w", encoding="utf-8") as f:
-            json.dump(info, f, indent=2)
 
         self._update(
             status="completed",

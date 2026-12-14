@@ -3,6 +3,13 @@ CatSkin AI - Backend API
 Sistem Diagnosa Penyakit Kulit Kucing menggunakan CNN
 """
 
+import os
+import sys
+import time
+
+# Pastikan working directory selalu root backend folder
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+
 from fastapi import FastAPI, File, UploadFile, HTTPException, Form, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
@@ -115,14 +122,14 @@ os.makedirs(os.path.join(DATASET_DIR, "uploads"), exist_ok=True)
 def load_diagnosis_log() -> list:
     if os.path.exists(DIAG_LOG):
         try:
-            with open(DIAG_LOG, "r") as f:
+            with open(DIAG_LOG, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             return []
     return []
 
 def save_diagnosis_log(log: list):
-    with open(DIAG_LOG, "w") as f:
+    with open(DIAG_LOG, "w", encoding="utf-8") as f:
         json.dump(log, f, indent=2, default=str)
 
 SETTINGS_FILE = "data/site_settings.json"
@@ -164,7 +171,7 @@ def load_dataset_meta() -> dict:
     meta_path = os.path.join(DATASET_DIR, "meta.json")
     if os.path.exists(meta_path):
         try:
-            with open(meta_path, "r") as f:
+            with open(meta_path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception:
             return {}
@@ -172,10 +179,22 @@ def load_dataset_meta() -> dict:
 
 def save_dataset_meta(meta: dict):
     meta_path = os.path.join(DATASET_DIR, "meta.json")
-    with open(meta_path, "w") as f:
+    with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
 
+_dataset_stats_cache: Optional[dict] = None
+_dataset_stats_time: float = 0.0
+
+def invalidate_dataset_stats_cache():
+    global _dataset_stats_cache, _dataset_stats_time
+    _dataset_stats_cache = None
+    _dataset_stats_time = 0.0
+
 def get_dataset_stats() -> dict:
+    global _dataset_stats_cache, _dataset_stats_time
+    now = time.time()
+    if _dataset_stats_cache is not None and (now - _dataset_stats_time) < 15.0:
+        return _dataset_stats_cache
     stats = {}
     total = 0
     for cls in CLASS_NAMES:
@@ -183,7 +202,9 @@ def get_dataset_stats() -> dict:
         count  = len([f for f in os.listdir(folder) if f.lower().endswith((".jpg",".jpeg",".png",".webp"))]) if os.path.exists(folder) else 0
         stats[cls] = count
         total += count
-    return {"per_class": stats, "total": total}
+    _dataset_stats_cache = {"per_class": stats, "total": total}
+    _dataset_stats_time = now
+    return _dataset_stats_cache
 
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -279,14 +300,32 @@ async def health_check():
 @app.get("/api/dataset/info")
 async def get_dataset_info():
     stats = get_dataset_stats()
-    model_accuracy = 75.22
-    info_path = os.path.join(MODELS_DIR, "model_info.json")
-    if os.path.exists(info_path):
+    model_accuracy = 74.12
+    info_loaded = False
+    active_meta_path = os.path.join(MODELS_DIR, "active_model.json")
+    if os.path.exists(active_meta_path):
         try:
-            with open(info_path, encoding="utf-8") as f:
-                model_accuracy = json.load(f).get("val_accuracy", 75.22)
+            with open(active_meta_path, encoding="utf-8") as f:
+                active_name = json.load(f).get("active_model", "")
+            if active_name:
+                stem = os.path.splitext(os.path.basename(active_name))[0]
+                active_info_path = os.path.join(MODELS_DIR, f"{stem}_info.json")
+                if os.path.exists(active_info_path):
+                    with open(active_info_path, encoding="utf-8") as af:
+                        val_acc = json.load(af).get("val_accuracy")
+                        if val_acc is not None:
+                            model_accuracy = val_acc
+                            info_loaded = True
         except Exception:
             pass
+    if not info_loaded:
+        info_path = os.path.join(MODELS_DIR, "model_info.json")
+        if os.path.exists(info_path):
+            try:
+                with open(info_path, encoding="utf-8") as f:
+                    model_accuracy = json.load(f).get("val_accuracy", 74.12)
+            except Exception:
+                pass
     return {
         "total_classes": len(DATASET_CLASSES),
         "classes": DATASET_CLASSES,
@@ -365,6 +404,7 @@ async def admin_upload_dataset(
         "original_name": file.filename or "unknown",
     }
     save_dataset_meta(meta)
+    invalidate_dataset_stats_cache()
 
     size_kb = round(os.path.getsize(save_path) / 1024, 1)
     return {
@@ -378,21 +418,25 @@ async def admin_upload_dataset(
 @app.get("/api/admin/dataset/image/{category}/{item_id}")
 async def admin_get_dataset_image(category: str, item_id: str):
     """Ambil gambar dataset sebagai base64"""
-    folder = os.path.join(DATASET_DIR, category.replace(" ", "_"))
+    safe_cat = os.path.basename(category.replace(" ", "_"))
+    safe_id = os.path.basename(item_id)
+    folder = os.path.join(DATASET_DIR, safe_cat)
     for ext in ["jpg", "jpeg", "png", "webp"]:
-        fpath = os.path.join(folder, f"{item_id}.{ext}")
+        fpath = os.path.join(folder, f"{safe_id}.{ext}")
         if os.path.exists(fpath):
             with open(fpath, "rb") as f:
                 b64 = base64.b64encode(f.read()).decode()
-            return {"id": item_id, "category": category, "base64": f"data:image/jpeg;base64,{b64}"}
+            return {"id": safe_id, "category": category, "base64": f"data:image/jpeg;base64,{b64}"}
     raise HTTPException(status_code=404, detail="Gambar tidak ditemukan")
 
 @app.get("/api/admin/dataset/file/{category}/{item_id}")
 async def admin_get_dataset_file(category: str, item_id: str):
     """Ambil file gambar dataset langsung sebagai streaming FileResponse"""
-    folder = os.path.join(DATASET_DIR, category.replace(" ", "_"))
+    safe_cat = os.path.basename(category.replace(" ", "_"))
+    safe_id = os.path.basename(item_id)
+    folder = os.path.join(DATASET_DIR, safe_cat)
     for ext in ["jpg", "jpeg", "png", "webp"]:
-        fpath = os.path.join(folder, f"{item_id}.{ext}")
+        fpath = os.path.join(folder, f"{safe_id}.{ext}")
         if os.path.exists(fpath):
             return FileResponse(fpath, media_type="image/jpeg")
     raise HTTPException(status_code=404, detail="Gambar tidak ditemukan")
@@ -425,12 +469,13 @@ async def admin_batch_delete_dataset(payload: BatchDeleteRequest):
                     print(f"Error removing {fpath}: {e}")
 
     save_dataset_meta(meta)
+    invalidate_dataset_stats_cache()
     return {"success": True, "deleted_count": deleted_count, "message": f"{deleted_count} citra berhasil dihapus"}
 
 @app.delete("/api/admin/dataset/{item_id}")
 async def admin_delete_dataset(item_id: str):
     """Hapus item dataset secara aman dan menyeluruh"""
-    item_id_clean = item_id.strip()
+    item_id_clean = os.path.basename(item_id.strip())
     deleted = False
     for cls in CLASS_NAMES:
         folder = os.path.join(DATASET_DIR, cls.replace(" ", "_"))
@@ -449,6 +494,7 @@ async def admin_delete_dataset(item_id: str):
         meta = load_dataset_meta()
         meta.pop(item_id_clean, None)
         save_dataset_meta(meta)
+        invalidate_dataset_stats_cache()
         return {"success": True, "message": f"Item {item_id_clean} berhasil dihapus"}
     raise HTTPException(status_code=404, detail="Item tidak ditemukan")
 
@@ -665,14 +711,25 @@ async def admin_get_diagnosis(
     page: int = 1,
     limit: int = 10,
     search: str = "",
-    disease_filter: str = ""
+    disease_filter: str = "",
+    severity_filter: str = ""
 ):
     """Riwayat diagnosis dengan pagination & filter"""
+    page = max(1, page)
+    limit = max(1, min(limit, 100))
     log = load_diagnosis_log()
     if search:
-        log = [d for d in log if search.lower() in d.get("disease","").lower() or search.lower() in d.get("image_id","").lower()]
+        q = search.lower()
+        log = [
+            d for d in log
+            if q in d.get("disease", "").lower()
+            or q in d.get("image_id", "").lower()
+            or q in (d.get("filename") or "").lower()
+        ]
     if disease_filter:
-        log = [d for d in log if d.get("disease","").lower() == disease_filter.lower()]
+        log = [d for d in log if d.get("disease", "").lower() == disease_filter.lower()]
+    if severity_filter:
+        log = [d for d in log if (d.get("severity") or "").lower() == severity_filter.lower()]
     total   = len(log)
     start   = (page - 1) * limit
     end     = start + limit
@@ -715,7 +772,7 @@ async def admin_batch_delete_diagnosis(payload: BatchDeleteRequest):
 async def admin_delete_diagnosis(diagnosis_id: str):
     """Hapus satu catatan diagnosis dan file gambarnya"""
     log = load_diagnosis_log()
-    target = diagnosis_id.strip()
+    target = os.path.basename(diagnosis_id.strip())
     
     # Cari dan hapus record yang cocok
     new_log = [
@@ -746,7 +803,19 @@ async def admin_delete_diagnosis(diagnosis_id: str):
 @app.post("/api/admin/diagnosis/clear")
 @app.delete("/api/admin/diagnosis/clear")
 async def admin_clear_diagnosis():
-    """Hapus semua log riwayat diagnosis"""
+    """Hapus semua log riwayat diagnosis beserta file gambarnya"""
+    log = load_diagnosis_log()
+    for d in log:
+        safe_id = os.path.basename(str(d.get("image_id", "")).strip())
+        if not safe_id:
+            continue
+        for ext in ["jpg", "jpeg", "png", "webp"]:
+            fpath = os.path.join(DATASET_DIR, "uploads", f"{safe_id}.{ext}")
+            if os.path.exists(fpath):
+                try:
+                    os.remove(fpath)
+                except Exception:
+                    pass
     save_diagnosis_log([])
     return {"success": True, "message": "Semua riwayat diagnosis berhasil dibersihkan"}
 
@@ -764,8 +833,9 @@ async def admin_export_diagnosis():
 @app.get("/api/admin/diagnosis/image/{image_id}")
 async def admin_get_diagnosis_image(image_id: str):
     """Ambil gambar riwayat diagnosa"""
+    safe_id = os.path.basename(image_id.strip())
     for ext in ["jpg", "jpeg", "png", "webp"]:
-        fpath = os.path.join(DATASET_DIR, "uploads", f"{image_id}.{ext}")
+        fpath = os.path.join(DATASET_DIR, "uploads", f"{safe_id}.{ext}")
         if os.path.exists(fpath):
             return FileResponse(fpath, media_type="image/jpeg")
     raise HTTPException(status_code=404, detail="Gambar tidak ditemukan")
@@ -824,10 +894,6 @@ async def predict(file: UploadFile = File(...)):
     try:
         image      = Image.open(io.BytesIO(contents))
         image_id   = str(uuid.uuid4())
-        upload_dir = os.path.join(DATASET_DIR, "uploads")
-        os.makedirs(upload_dir, exist_ok=True)
-        save_path  = os.path.join(upload_dir, f"{image_id}.jpg")
-        image.convert("RGB").save(save_path, "JPEG", quality=85)
 
         processed   = cnn_service.preprocess_image(image)
         prediction  = cnn_service.predict(processed)
@@ -852,6 +918,12 @@ async def predict(file: UploadFile = File(...)):
                     "distribution": validation["distribution_analysis"],
                 }
             }
+
+        # Simpan gambar ke uploads HANYA jika foto valid sebagai kulit kucing
+        upload_dir = os.path.join(DATASET_DIR, "uploads")
+        os.makedirs(upload_dir, exist_ok=True)
+        save_path  = os.path.join(upload_dir, f"{image_id}.jpg")
+        image.convert("RGB").save(save_path, "JPEG", quality=85)
 
         # Buat distribusi softmax 5-kelas lengkap sesuai mapping model
         probabilities = prediction.get("probabilities", [])
@@ -981,4 +1053,4 @@ if __name__ == "__main__":
         pass
     print("[CatSkin AI] Backend API v2.0")
     print("Running at: http://127.0.0.1:8000 | Docs: http://127.0.0.1:8000/docs")
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run(app, host="0.0.0.0", port=8000, reload=False)

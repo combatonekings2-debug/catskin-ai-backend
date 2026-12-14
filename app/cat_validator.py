@@ -20,7 +20,7 @@ class CatSkinValidator:
     """
 
     MIN_ORGANIC_RATIO = 40.0
-    MAX_EXTREME_DARK = 40.0
+    MAX_EXTREME_DARK = 75.0
     MAX_EXTREME_BRIGHT = 50.0
     MAX_ARTIFICIAL_COLD = 35.0
     MIN_TEXTURE_VARIATION = 8.0
@@ -76,11 +76,16 @@ class CatSkinValidator:
             # 0 s/d 397: Animalia (mamalia, felid, canid, burung, dsb.)
             # 281 s/d 290: Kucing domestik & felidae (tabby, tiger_cat, Persian_cat, Siamese_cat, Egyptian_cat, cougar, lynx)
             # 398 s/d 999: Benda mati, kendaraan, jalan, furnitur, elektronik, pakaian, lanskap
-            animal_score = sum(top_scores[i] for i, idx in enumerate(top5_idx) if idx < 398) * 100.0
+            top1_idx = int(top5_idx[0])
+            top1_is_animal = top1_idx < 398
+            top5_animal_score = sum(top_scores[i] for i, idx in enumerate(top5_idx) if idx < 398) * 100.0
+            total_animal_score = float(np.sum(preds[:398])) * 100.0
+            animal_score = max(top5_animal_score, total_animal_score)
             has_feline = any(281 <= idx <= 290 for idx in top5_idx)
 
-            # Jika skor hewan minimal 5% ATAU ada kelas felid di top-5, anggap berunsur hewan
-            is_animal = (animal_score >= 5.0) or has_feline
+            # Anggap berunsur hewan jika top-1 atau top-5 adalah hewan/felid,
+            # atau akumulasi probabilitas seluruh kelas hewan (0-397) memadai (foto close-up lesi)
+            is_animal = top1_is_animal or has_feline or (top5_animal_score >= 5.0) or (total_animal_score >= 12.0)
             top1_clean = top_labels[0].replace("_", " ")
 
             return {
