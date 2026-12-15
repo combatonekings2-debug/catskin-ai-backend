@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel
 from typing import List, Optional, Dict, Any
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 import io
 import os
 import uuid
@@ -248,6 +248,12 @@ class PredictionResult(BaseModel):
     expert_reference: Optional[str] = None
     all_predictions: Optional[List[dict]] = None
     disclaimer: Optional[str] = None
+    quality_warnings: Optional[List[str]] = None
+    is_uncertain: Optional[bool] = False
+    sharpness_score: Optional[float] = None
+    confidence_margin: Optional[float] = None
+    tta_used: Optional[bool] = False
+    tta_agreement: Optional[float] = None
 
 class DiagnosisResponse(BaseModel):
     success: bool
@@ -893,10 +899,13 @@ async def predict(file: UploadFile = File(...)):
 
     try:
         image      = Image.open(io.BytesIO(contents))
+        try:
+            image = ImageOps.exif_transpose(image)
+        except Exception:
+            pass
         image_id   = str(uuid.uuid4())
 
-        processed   = cnn_service.preprocess_image(image)
-        prediction  = cnn_service.predict(processed)
+        prediction  = cnn_service.predict_with_tta(image)
         proc_time   = (datetime.now() - start_time).total_seconds()
 
         # Validasi apakah gambar benar-benar kulit/tubuh kucing
@@ -972,7 +981,13 @@ async def predict(file: UploadFile = File(...)):
                 "scientific_name": class_data["scientific_name"],
                 "expert_reference": "drh. Ismail Antarusmara (Banjarnegara, 8 Juli 2026)",
                 "all_predictions": all_predictions,
-                "disclaimer":      "Rekomendasi obat berfungsi sebagai informasi awal dan edukasi pertolongan pertama (Batasan Masalah 1.3 f)."
+                "disclaimer":      "Rekomendasi obat berfungsi sebagai informasi awal dan edukasi pertolongan pertama (Batasan Masalah 1.3 f).",
+                "quality_warnings": validation.get("quality_warnings", []),
+                "is_uncertain":     validation.get("is_uncertain", False),
+                "sharpness_score":  validation.get("sharpness_analysis", {}).get("sharpness_score"),
+                "confidence_margin": validation.get("distribution_analysis", {}).get("margin"),
+                "tta_used":         prediction.get("tta_used", False),
+                "tta_agreement":    prediction.get("tta_agreement"),
             },
             "processing_time": proc_time,
             "image_id":        image_id,

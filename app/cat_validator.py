@@ -25,6 +25,10 @@ class CatSkinValidator:
     MAX_ARTIFICIAL_COLD = 35.0
     MIN_TEXTURE_VARIATION = 8.0
     MIN_MODEL_CONFIDENCE = 25.0
+    BLUR_WARNING_THRESHOLD = 45.0
+    LOW_MARGIN_THRESHOLD = 15.0
+    HIGH_ENTROPY_THRESHOLD = 1.25
+    LOW_CONFIDENCE_THRESHOLD = 50.0
 
     _imagenet_model = None
     _class_idx = None
@@ -175,16 +179,36 @@ class CatSkinValidator:
         }
 
     @classmethod
+    def analyze_sharpness(cls, image: Image.Image) -> dict:
+        """
+        Mengukur ketajaman citra menggunakan Laplacian variance pada grayscale 224x224.
+        """
+        gray = np.array(image.convert("L").resize((224, 224)), dtype=np.float32)
+        lap = (
+            -4.0 * gray[1:-1, 1:-1]
+            + gray[:-2, 1:-1]
+            + gray[2:, 1:-1]
+            + gray[1:-1, :-2]
+            + gray[1:-1, 2:]
+        )
+        sharpness_score = float(np.var(lap))
+        return {
+            "sharpness_score": round(sharpness_score, 1),
+            "is_blurry": sharpness_score < cls.BLUR_WARNING_THRESHOLD,
+        }
+
+    @classmethod
     def evaluate(cls, image: Image.Image, probabilities: list) -> dict:
         """
         Evaluasi komprehensif:
         1. Cek apakah objek adalah hewan/kucing vs non-hewan (truk, jalanan, perabotan, barang)
         2. Cek fitur spektrum warna biologis
-        3. Cek distribusi probabilitas model
+        3. Cek distribusi probabilitas model & ketajaman gambar (peringatan kualitas non-blocking)
         """
         obj_detect = cls.detect_general_object(image)
         visual = cls.analyze_visual_features(image)
         dist = cls.validate_prediction_distribution(probabilities)
+        sharpness = cls.analyze_sharpness(image)
 
         reasons = []
         is_valid_cat_skin = True
@@ -213,6 +237,29 @@ class CatSkinValidator:
             if visual["artificial_cold"] > cls.MAX_ARTIFICIAL_COLD:
                 reasons.append("Warna didominasi spektrum sintetis/buatan.")
 
+        quality_warnings = []
+        if sharpness["is_blurry"]:
+            quality_warnings.append(
+                "Foto terdeteksi kurang tajam atau agak buram (blur). Untuk hasil lebih konsisten, jaga jarak 10–20 cm dan pastikan fokus terkunci sebelum memotret."
+            )
+
+        margin = dist.get("margin", 100.0)
+        top_conf = dist.get("top_confidence", 100.0)
+        entropy = dist.get("entropy", 0.0)
+        is_thin_margin = (margin < cls.LOW_MARGIN_THRESHOLD) or (top_conf < cls.LOW_CONFIDENCE_THRESHOLD)
+        is_high_entropy = entropy > cls.HIGH_ENTROPY_THRESHOLD
+
+        if is_thin_margin:
+            quality_warnings.append(
+                f"Selisih probabilitas antar kelas teratas cukup tipis (margin {margin}%, keyakinan {top_conf}%). Disarankan mengambil foto ulang lebih dekat pada area lesi dengan pencahayaan merata."
+            )
+        elif is_high_entropy:
+            quality_warnings.append(
+                "Distribusi probabilitas menyebar ke beberapa kelas. Pastikan area lesi kulit mengisi sebagian besar bingkai foto."
+            )
+
+        is_uncertain = is_thin_margin or is_high_entropy
+
         user_friendly_message = (
             "Foto tidak terdeteksi sebagai kulit kucing yang valid. "
             "Sistem AI mendeteksi bahwa gambar yang Anda unggah bukan merupakan area lesi kulit atau bulu kucing (misalnya foto kardus, kendaraan, jalanan, manusia, atau benda mati). "
@@ -226,4 +273,7 @@ class CatSkinValidator:
             "object_detection": obj_detect,
             "visual_analysis": visual,
             "distribution_analysis": dist,
+            "sharpness_analysis": sharpness,
+            "quality_warnings": quality_warnings,
+            "is_uncertain": is_uncertain,
         }

@@ -4,7 +4,7 @@ Menangani preprocessing gambar dan prediksi dengan model MobileNetV2
 """
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps, ImageEnhance
 import os
 import json
 
@@ -143,34 +143,35 @@ class CNNService:
         self.class_names = self._load_class_names()
         self._load_model()
 
+    def _has_internal_preprocess(self) -> bool:
+        """Cek apakah model memiliki layer internal preprocess_input/rescaling/normalization."""
+        if self.model is not None:
+            for layer in getattr(self.model, "layers", []):
+                lname = getattr(layer, "name", "").lower()
+                if "preprocess" in lname or "rescaling" in lname or "normalization" in lname:
+                    return True
+        return False
+
+    def _prepare_single_array(self, image: Image.Image, target_size: tuple = (224, 224)) -> np.ndarray:
+        """Pad & normalisasi satu PIL Image menjadi array (H, W, 3) float32."""
+        if image.mode != "RGB":
+            image = image.convert("RGB")
+        padded = ImageOps.pad(image, target_size, color=(128, 128, 128))
+        arr = np.array(padded, dtype="float32")
+        if not self._has_internal_preprocess():
+            arr = arr / 255.0
+        return arr
+
     def preprocess_image(self, image: Image.Image, target_size: tuple = (224, 224)) -> np.ndarray:
         """
         Preprocess gambar untuk input CNN MobileNetV2:
-        1. Resize ke 224x224
+        1. Resize & pad ke 224x224
         2. Convert ke RGB
         3. Menyesuaikan normalisasi: jika model memiliki layer internal preprocess_input/rescaling,
            biarkan pixel dalam rentang [0, 255]. Jika model lawas tanpa layer tersebut, bagi 255.0.
         4. Expand dims -> shape (1, 224, 224, 3)
         """
-        # Convert ke RGB dan pertahankan rasio aspek (letterbox padding) agar foto crop tidak terdistorsi/gepeng
-        from PIL import ImageOps
-        if image.mode != "RGB":
-            image = image.convert("RGB")
-        image = ImageOps.pad(image, target_size, color=(128, 128, 128))
-
-        arr = np.array(image, dtype="float32")
-
-        has_internal_preprocess = False
-        if self.model is not None:
-            for l in getattr(self.model, "layers", []):
-                lname = getattr(l, "name", "").lower()
-                if "preprocess" in lname or "rescaling" in lname or "normalization" in lname:
-                    has_internal_preprocess = True
-                    break
-
-        if not has_internal_preprocess:
-            arr = arr / 255.0
-
+        arr = self._prepare_single_array(image, target_size=target_size)
         return np.expand_dims(arr, axis=0)
 
     def predict(self, processed_image: np.ndarray) -> dict:
@@ -188,6 +189,63 @@ class CNNService:
         if self.mode == "REAL" and self.model is not None:
             return self._real_predict(processed_image)
         return self._mock_predict()
+
+    def predict_with_tta(self, image: Image.Image, target_size: tuple = (224, 224)) -> dict:
+        """
+        Prediksi dengan Test-Time Augmentation (TTA) 5 variasi deterministik dalam 1 batch:
+        asli, horizontal flip, center zoom 92%, kecerahan +8%, dan kecerahan -8%.
+        """
+        if self.mode != "REAL" or self.model is None:
+            res = self._mock_predict()
+            res["tta_used"] = False
+            res["tta_agreement"] = None
+            return res
+
+        rgb_img = image.convert("RGB") if image.mode != "RGB" else image
+        w, h = rgb_img.size
+        if w >= 50 and h >= 50:
+            dx = max(1, int(round(w * 0.04)))
+            dy = max(1, int(round(h * 0.04)))
+            zoom92 = rgb_img.crop((dx, dy, w - dx, h - dy))
+        else:
+            zoom92 = rgb_img
+
+        variants = [
+            (rgb_img, 0.30),
+            (ImageOps.mirror(rgb_img), 0.20),
+            (zoom92, 0.20),
+            (ImageEnhance.Brightness(rgb_img).enhance(1.08), 0.15),
+            (ImageEnhance.Brightness(rgb_img).enhance(0.92), 0.15),
+        ]
+
+        batch = np.stack(
+            [self._prepare_single_array(v, target_size=target_size) for v, _ in variants],
+            axis=0,
+        )
+        weights = np.array([weight for _, weight in variants], dtype="float64")
+
+        preds = self.model.predict(batch, verbose=0)
+        avg_probs = np.average(preds, axis=0, weights=weights)
+        prob_sum = float(np.sum(avg_probs))
+        if prob_sum > 0.0:
+            avg_probs = avg_probs / prob_sum
+
+        class_id = int(np.argmax(avg_probs))
+        confidence = round(float(avg_probs[class_id]) * 100, 2)
+        probabilities = [round(float(p) * 100, 2) for p in avg_probs]
+
+        variant_classes = np.argmax(preds, axis=1)
+        tta_agreement = round(float(np.mean(variant_classes == class_id)) * 100, 1)
+
+        return {
+            "class_id": class_id,
+            "class_name": self.class_names[class_id],
+            "confidence": confidence,
+            "probabilities": probabilities,
+            "tta_used": True,
+            "tta_variants": len(variants),
+            "tta_agreement": tta_agreement,
+        }
 
     # ------------------------------------------------------------------ #
     # Internal                                                             #
