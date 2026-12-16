@@ -1,0 +1,99 @@
+{
+  "val_accuracy": 80.52,
+  "macro_f1": 80.05,
+  "weighted_f1": 80.08,
+  "total_samples": 1151,
+  "train_samples": 920,
+  "val_samples": 231,
+  "optimal_preprocessing": "Internal MobileNetV2 [-1, 1] + Letterbox Pad",
+  "class_names": [
+    "Dermatitis",
+    "Flea_Allergy",
+    "Healthy",
+    "Ringworm",
+    "Scabies"
+  ],
+  "report": {
+    "Dermatitis": {
+      "precision": 0.8823529411764706,
+      "recall": 0.6976744186046512,
+      "f1-score": 0.7792207792207793,
+      "support": 43.0
+    },
+    "Flea_Allergy": {
+      "precision": 0.7301587301587301,
+      "recall": 0.9787234042553191,
+      "f1-score": 0.8363636363636363,
+      "support": 47.0
+    },
+    "Healthy": {
+      "precision": 0.8979591836734694,
+      "recall": 0.9361702127659575,
+      "f1-score": 0.9166666666666666,
+      "support": 47.0
+    },
+    "Ringworm": {
+      "precision": 0.6341463414634146,
+      "recall": 0.5531914893617021,
+      "f1-score": 0.5909090909090909,
+      "support": 47.0
+    },
+    "Scabies": {
+      "precision": 0.9090909090909091,
+      "recall": 0.851063829787234,
+      "f1-score": 0.8791208791208791,
+      "support": 47.0
+    },
+    "accuracy": 0.8051948051948052,
+    "macro avg": {
+      "precision": 0.8107416211125988,
+      "recall": 0.8033646709549729,
+      "f1-score": 0.8004562104562105,
+      "support": 231.0
+    },
+    "weighted avg": {
+      "precision": 0.8095015982543499,
+      "recall": 0.8051948051948052,
+      "f1-score": 0.8008239235511962,
+      "support": 231.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      30,
+      4,
+      0,
+      9,
+      0
+    ],
+    [
+      0,
+      46,
+      1,
+      0,
+      0
+    ],
+    [
+      1,
+      0,
+      44,
+      1,
+      1
+    ],
+    [
+      3,
+      13,
+      2,
+      26,
+      3
+    ],
+    [
+      0,
+      0,
+      2,
+      5,
+      40
+    ]
+  ],
+  "created_at": "2026-12-16T23:57:18.367057"
+}

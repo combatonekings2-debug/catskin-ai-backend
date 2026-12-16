@@ -162,11 +162,13 @@ class CatSkinValidator:
         top2 = sorted_probs[1]
         margin = top1 - top2
 
+        total_p = sum(float(p) for p in probabilities if p > 0)
         entropy = 0.0
-        for p in probabilities:
-            if p > 0.0001:
-                p_norm = p / 100.0 if p > 1.0 else p
-                entropy -= p_norm * math.log(p_norm + 1e-12)
+        if total_p > 0:
+            for p in probabilities:
+                if p > 0:
+                    p_norm = float(p) / total_p
+                    entropy -= p_norm * math.log(p_norm + 1e-12)
 
         is_confident = (top1 >= cls.MIN_MODEL_CONFIDENCE)
 
