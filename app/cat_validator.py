@@ -1,7 +1,7 @@
 """
 CatSkin AI - Cat Skin Image Validator & Out-of-Distribution (OOD) Detector
 Memastikan bahwa gambar yang masuk ke sistem CNN benar-benar merupakan kulit/tubuh kucing
-dan menolak objek lain (truk, jalanan, kardus, perabotan, ruangan, manusia, benda mati, dsb.)
+dan menolak objek lain (wajah manusia, tangan, kertas/buku, truk, jalanan, perabotan, benda mati, dsb.)
 """
 
 import numpy as np
@@ -10,13 +10,16 @@ import math
 import os
 import json
 
+
 class CatSkinValidator:
     """
-    Validator multi-tahap cerdas:
-    1. AI Object Detector (ImageNet MobileNetV2): Menolak truk, mobil, jalan raya, perabotan, barang, dsb.
+    Validator multi-tahap:
+    1. Multi-output ImageNet MobileNetV2 (1280-dim embedding + 1000-class detector):
+       - OOD cosine similarity terhadap cat_skin_ood_bank.npz (1.171 citra kulit kucing)
+       - Penolakan tegas anjing, primata/wajah manusia, dan objek non-hewan kuat
     2. Analisis Spektrum Warna Biologis Kulit & Bulu Mamalia (YCbCr + RGB space)
     3. Analisis Rasio Kegelapan / Kecerahan Ekstrem
-    4. Analisis Entropi & Distribusi Probabilitas Softmax
+    4. Analisis Entropi, Ketajaman (Laplacian variance) & Distribusi Probabilitas Softmax
     """
 
     MIN_ORGANIC_RATIO = 40.0
@@ -29,41 +32,91 @@ class CatSkinValidator:
     LOW_MARGIN_THRESHOLD = 15.0
     HIGH_ENTROPY_THRESHOLD = 1.25
     LOW_CONFIDENCE_THRESHOLD = 50.0
+    DEFAULT_OOD_THRESHOLD = 0.572
 
     _imagenet_model = None
     _class_idx = None
+    _ood_bank = None
+    _ood_threshold = DEFAULT_OOD_THRESHOLD
 
     @classmethod
     def _get_imagenet_model(cls):
-        """Lazy load pre-trained ImageNet MobileNetV2 untuk deteksi objek non-hewan"""
+        """Lazy load multi-output ImageNet MobileNetV2 (embedding GAP 1280-d + 1000 kelas)."""
         if cls._imagenet_model is None:
             try:
                 import tensorflow as tf
-                cls._imagenet_model = tf.keras.applications.MobileNetV2(
+                base = tf.keras.applications.MobileNetV2(
                     weights="imagenet", include_top=True
                 )
-                idx_path = tf.keras.utils.get_file(
-                    'imagenet_class_index.json',
-                    'https://storage.googleapis.com/download.tensorflow.org/data/imagenet_class_index.json',
-                    cache_subdir='models'
+                cls._imagenet_model = tf.keras.Model(
+                    inputs=base.input,
+                    outputs=[base.layers[-2].output, base.output],
                 )
-                with open(idx_path, 'r', encoding='utf-8') as f:
+                idx_path = tf.keras.utils.get_file(
+                    "imagenet_class_index.json",
+                    "https://storage.googleapis.com/download.tensorflow.org/data/imagenet_class_index.json",
+                    cache_subdir="models",
+                )
+                with open(idx_path, "r", encoding="utf-8") as f:
                     cls._class_idx = json.load(f)
-                print("[OK] ImageNet Object Detector loaded for non-cat rejection.")
+                print("[OK] ImageNet Multi-Output OOD Detector loaded for non-cat rejection.")
             except Exception as e:
                 print(f"[WARN] Gagal memuat ImageNet detector: {e}")
                 cls._imagenet_model = False
         return cls._imagenet_model
 
     @classmethod
+    def _get_ood_bank(cls):
+        """Lazy load bank embedding L2-normalized dari models/cat_skin_ood_bank.npz."""
+        if cls._ood_bank is None:
+            backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            bank_path = os.path.join(backend_dir, "models", "cat_skin_ood_bank.npz")
+            if os.path.exists(bank_path):
+                try:
+                    data = np.load(bank_path)
+                    emb = data["embeddings"].astype(np.float32)
+                    norms = np.linalg.norm(emb, axis=1, keepdims=True)
+                    cls._ood_bank = emb / np.maximum(norms, 1e-8)
+                    if "recommended_threshold" in data:
+                        cls._ood_threshold = float(data["recommended_threshold"])
+                    else:
+                        cls._ood_threshold = cls.DEFAULT_OOD_THRESHOLD
+                    print(
+                        f"[OK] Cat Skin OOD Bank loaded: {cls._ood_bank.shape[0]} refs "
+                        f"(threshold={cls._ood_threshold:.3f})."
+                    )
+                except Exception as e:
+                    print(f"[WARN] Gagal memuat cat_skin_ood_bank.npz: {e}")
+                    cls._ood_bank = False
+            else:
+                print(f"[WARN] Bank OOD tidak ditemukan di: {bank_path}")
+                cls._ood_bank = False
+        return cls._ood_bank
+
+    @classmethod
     def detect_general_object(cls, image: Image.Image) -> dict:
         """
-        Mendeteksi apakah citra adalah kucing/hewan vs benda mati/jalanan/kendaraan
-        menggunakan 1.000 kategori ImageNet.
+        Mendeteksi apakah citra benar-benar area kulit/bulu kucing menggunakan:
+        - OOD top-5 cosine similarity terhadap 1.171 citra kulit kucing (primary gate)
+        - Deteksi khusus anjing/primata/objek non-hewan dari 1.000 kategori ImageNet
         """
         model = cls._get_imagenet_model()
+        ood_bank = cls._get_ood_bank()
+
         if not model or model is False or not cls._class_idx:
-            return {"is_animal": True, "animal_score": 50.0, "top1_label": "unknown"}
+            return {
+                "is_animal": True,
+                "animal_score": 50.0,
+                "feline_score": 0.0,
+                "dog_score": 0.0,
+                "primate_score": 0.0,
+                "top1_label": "unknown",
+                "top1_prob": 0.0,
+                "top_predictions": [],
+                "ood_similarity": None,
+                "ood_threshold": round(cls._ood_threshold, 3),
+                "rejection_reason": None,
+            }
 
         try:
             import tensorflow as tf
@@ -71,36 +124,114 @@ class CatSkinValidator:
             x = tf.keras.applications.mobilenet_v2.preprocess_input(
                 np.expand_dims(np.array(img, dtype="float32"), 0)
             )
-            preds = model.predict(x, verbose=0)[0]
+            emb_raw, preds_raw = model.predict(x, verbose=0)
+            preds = preds_raw[0]
+            emb = emb_raw[0].astype(np.float32)
+            emb = emb / max(float(np.linalg.norm(emb)), 1e-8)
+
             top5_idx = np.argsort(preds)[-5:][::-1]
             top_labels = [cls._class_idx[str(i)][1] for i in top5_idx]
             top_scores = [float(preds[i]) for i in top5_idx]
 
-            # Kelas ImageNet:
-            # 0 s/d 397: Animalia (mamalia, felid, canid, burung, dsb.)
-            # 281 s/d 290: Kucing domestik & felidae (tabby, tiger_cat, Persian_cat, Siamese_cat, Egyptian_cat, cougar, lynx)
-            # 398 s/d 999: Benda mati, kendaraan, jalan, furnitur, elektronik, pakaian, lanskap
             top1_idx = int(top5_idx[0])
-            top1_is_animal = top1_idx < 398
-            top5_animal_score = sum(top_scores[i] for i, idx in enumerate(top5_idx) if idx < 398) * 100.0
-            total_animal_score = float(np.sum(preds[:398])) * 100.0
-            animal_score = max(top5_animal_score, total_animal_score)
-            has_feline = any(281 <= idx <= 290 for idx in top5_idx)
-
-            # Anggap berunsur hewan jika top-1 atau top-5 adalah hewan/felid,
-            # atau akumulasi probabilitas seluruh kelas hewan (0-397) memadai (foto close-up lesi)
-            is_animal = top1_is_animal or has_feline or (top5_animal_score >= 5.0) or (total_animal_score >= 12.0)
+            top1_prob = top_scores[0] * 100.0
             top1_clean = top_labels[0].replace("_", " ")
 
+            # Skor kelompok kelas ImageNet
+            # 0-397: Animalia | 151-268: Anjing | 281-290: Kucing/Felidae | 365-384: Primata
+            feline_score = float(np.sum(preds[281:291])) * 100.0
+            dog_score = float(np.sum(preds[151:269])) * 100.0
+            primate_score = float(np.sum(preds[365:385])) * 100.0
+            total_animal_score = float(np.sum(preds[:398])) * 100.0
+
+            ood_similarity = None
+            has_ood_bank = (ood_bank is not False) and (ood_bank is not None)
+            if has_ood_bank:
+                sims = ood_bank @ emb
+                top_k = min(5, sims.shape[0])
+                ood_similarity = float(np.mean(np.sort(sims)[-top_k:]))
+
+            is_valid_subject = True
+            rejection_reason = None
+            thr = cls._ood_threshold
+
+            # a) Penolakan tegas anjing / primata (wajah manusia sering memicu skor primata)
+            if (
+                dog_score >= 35.0
+                and feline_score < 5.0
+                and (ood_similarity is None or ood_similarity < thr + 0.06)
+            ):
+                is_valid_subject = False
+                rejection_reason = (
+                    f"Sistem mendeteksi objek menyerupai anjing ('{top1_clean}', skor anjing {dog_score:.1f}%), "
+                    "bukan kulit kucing."
+                )
+            elif primate_score >= 15.0 and feline_score < 5.0:
+                is_valid_subject = False
+                rejection_reason = (
+                    f"Sistem mendeteksi objek wajah/primata ('{top1_clean}'), bukan area kulit kucing."
+                )
+
+            # b) Gate utama OOD feature-space (menolak wajah manusia, kertas/buku, dinding, tangan, benda mati)
+            if is_valid_subject and has_ood_bank and ood_similarity is not None:
+                if ood_similarity < thr and feline_score < 15.0:
+                    is_valid_subject = False
+                    rejection_reason = (
+                        f"Pola visual tidak cocok dengan citra kulit/bulu kucing "
+                        f"(skor kemiripan {ood_similarity * 100:.1f}% < batas {thr * 100:.1f}%, "
+                        f"objek terdekat: '{top1_clean}')."
+                    )
+
+            # c) Penolakan objek non-hewan kuat di top-1 (pakaian, alat musik, kendaraan, furnitur, buku, dsb.)
+            if (
+                is_valid_subject
+                and top1_idx >= 398
+                and top1_prob >= 22.0
+                and feline_score < 5.0
+                and (ood_similarity is None or ood_similarity < thr + 0.055)
+            ):
+                is_valid_subject = False
+                rejection_reason = (
+                    f"Sistem mendeteksi objek non-kucing: '{top1_clean}' ({top1_prob:.1f}%)."
+                )
+
+            # d) Fallback jika file bank OOD tidak tersedia
+            if is_valid_subject and not has_ood_bank:
+                is_non_primate_animal = (top1_idx < 398) and (top1_idx not in range(365, 385))
+                if not (feline_score >= 5.0 or (is_non_primate_animal and total_animal_score >= 35.0)):
+                    is_valid_subject = False
+                    rejection_reason = (
+                        f"Sistem mendeteksi objek non-kucing: '{top1_clean}'."
+                    )
+
             return {
-                "is_animal": is_animal,
-                "animal_score": round(animal_score, 1),
+                "is_animal": is_valid_subject,
+                "animal_score": round(total_animal_score, 1),
+                "feline_score": round(feline_score, 1),
+                "dog_score": round(dog_score, 1),
+                "primate_score": round(primate_score, 1),
                 "top1_label": top1_clean,
-                "top_predictions": [l.replace("_", " ") for l in top_labels[:3]]
+                "top1_prob": round(top1_prob, 1),
+                "top_predictions": [l.replace("_", " ") for l in top_labels[:3]],
+                "ood_similarity": round(ood_similarity, 3) if ood_similarity is not None else None,
+                "ood_threshold": round(thr, 3),
+                "rejection_reason": rejection_reason,
             }
         except Exception as e:
             print(f"[WARN] Error dalam detect_general_object: {e}")
-            return {"is_animal": True, "animal_score": 50.0, "top1_label": "error"}
+            return {
+                "is_animal": True,
+                "animal_score": 50.0,
+                "feline_score": 0.0,
+                "dog_score": 0.0,
+                "primate_score": 0.0,
+                "top1_label": "error",
+                "top1_prob": 0.0,
+                "top_predictions": [],
+                "ood_similarity": None,
+                "ood_threshold": round(cls._ood_threshold, 3),
+                "rejection_reason": None,
+            }
 
     @classmethod
     def analyze_visual_features(cls, image: Image.Image) -> dict:
@@ -203,7 +334,7 @@ class CatSkinValidator:
     def evaluate(cls, image: Image.Image, probabilities: list) -> dict:
         """
         Evaluasi komprehensif:
-        1. Cek apakah objek adalah hewan/kucing vs non-hewan (truk, jalanan, perabotan, barang)
+        1. OOD feature-space + deteksi objek non-kucing/anjing/primata (ImageNet multi-output)
         2. Cek fitur spektrum warna biologis
         3. Cek distribusi probabilitas model & ketajaman gambar (peringatan kualitas non-blocking)
         """
@@ -215,13 +346,17 @@ class CatSkinValidator:
         reasons = []
         is_valid_cat_skin = True
 
-        # Tolak jika objek yang terdeteksi secara jelas adalah benda mati / kendaraan / non-hewan
+        # Tolak jika objek bukan kulit/bulu kucing (OOD similarity rendah / wajah manusia / benda mati / anjing)
         if not obj_detect["is_animal"]:
             is_valid_cat_skin = False
-            top_obj = obj_detect["top1_label"]
-            reasons.append(
-                f"Sistem mendeteksi objek non-hewan: '{top_obj}'. Foto bukan merupakan kucing atau hewan berbulu."
-            )
+            reason_msg = obj_detect.get("rejection_reason")
+            if reason_msg:
+                reasons.append(reason_msg)
+            else:
+                top_obj = obj_detect["top1_label"]
+                reasons.append(
+                    f"Sistem mendeteksi objek non-kucing: '{top_obj}'. Foto bukan merupakan kulit atau bulu kucing."
+                )
 
         # Tolak jika karakteristik visual tidak memenuhi kriteria organik
         if not visual["is_visually_plausible"]:
@@ -264,8 +399,9 @@ class CatSkinValidator:
 
         user_friendly_message = (
             "Foto tidak terdeteksi sebagai kulit kucing yang valid. "
-            "Sistem AI mendeteksi bahwa gambar yang Anda unggah bukan merupakan area lesi kulit atau bulu kucing (misalnya foto kardus, kendaraan, jalanan, manusia, atau benda mati). "
-            "Mohon unggah foto jarak dekat (close-up) pada area kulit kucing yang mengalami masalah."
+            "Sistem AI mendeteksi bahwa gambar bukan merupakan area lesi kulit atau bulu kucing "
+            "(misalnya wajah manusia, kertas/buku, kardus, kendaraan, jalanan, atau benda mati). "
+            "Mohon arahkan kamera jarak dekat (close-up) ke area kulit kucing yang ingin diperiksa."
         )
 
         return {
